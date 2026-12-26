@@ -140,8 +140,11 @@ de uno universal:
 | x86 | emuladores viejos |
 
 El APK universal pasaría de 100 MB, que es el límite de la Play Store para
-APK (con AAB no aplica). Los pesos reales de cada APK salen del artefacto que
-deja la CI.
+APK (con AAB no aplica). Las ABIs salen de `reactNativeArchitectures` en
+`android/gradle.properties`, así que la CI compila solo `arm64-v8a`
+(`-PreactNativeArchitectures=arm64-v8a`) para no tardar una hora, y el
+build local hace las cuatro. Los pesos reales de cada APK salen del
+artefacto que deja la CI.
 
 ## 6. Verificar que funciona
 - `npm test` -> tests de la lógica de selección y de voz (31 tests).
