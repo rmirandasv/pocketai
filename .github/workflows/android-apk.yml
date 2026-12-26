@@ -90,6 +90,8 @@ jobs:
       # --legacy-peer-deps, npm intenta resolverlo y el `npm ci` falla.
       - name: Instalar dependencias
         run: npm ci --legacy-peer-deps
+        env:
+          HUSKY: 0
 
       # El runner arranca con ~14 GB libres y el build se los come: NDK (2 GB),
       # el SDK, los .so de sherpa-onnx para 4 ABIs (162 MB) mas sus
