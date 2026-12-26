@@ -1,6 +1,6 @@
-# LUNA
+# POCKET ZERO
 
-> **L**ocal **U**nified **N**eural **A**ssistant
+> Cero nube. Cero suscripcion. Cero cuenta. Cero telemetria.
 
 Tu IA vive en el telefono: ni una palabra de la conversacion sale del
 dispositivo.
@@ -18,18 +18,22 @@ una vez y las respuestas se generan en el telefono.
 
 ## Nombre
 
-**LUNA** = **L**ocal **U**nified **N**eural **A**ssistant.
+**POCKET ZERO**: la app entera, en tu bolsillo, sin depender de nadie.
 
-El nombre enuncia la unica promesa de la app: un modelo **local**, una sola
-app **unificada** (un solo chat, un solo motor, una sola conversacion) y
-**cero red**: nada de cuentas, ni API keys, ni servidores. La luna brilla con
-luz propia, sin pedir permiso a la nube.
+El nombre son cuatro ceros, y cada uno es una promesa concreta:
+
+| Cero | Que significa |
+|---|---|
+| **Cero nube** | el modelo corre en el telefono; ninguna palabra de la conversacion sale del dispositivo |
+| **Cero suscripcion** | se paga una vez y se usa para siempre |
+| **Cero cuenta** | ni login, ni email, ni registro |
+| **Cero telemetria** | no se manda nada: ni metricas, ni crash reports, ni trazas |
 
 El repositorio, el paquete de npm, el proyecto de Xcode, el namespace de
-Android y el bundle de iOS se llaman todos **Luna** (`com.rmirandasv.luna`
-en Android e iOS). El motor de inferencia es llama.cpp, asi que el nombre no
-ata la app a una familia de modelos: se puede cambiar el GGUF subyacente sin
-tocar la marca.
+Android y el bundle de iOS se llaman todos **Pocket Zero**
+(`com.tarkontech.pocketzero` en Android e iOS). El motor de inferencia es
+llama.cpp, asi que el nombre no ata la app a una familia de modelos: se puede
+cambiar el GGUF subyacente sin tocar la marca.
 
 ## Estructura
 

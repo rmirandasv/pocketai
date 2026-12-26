@@ -1,4 +1,4 @@
-package com.rmirandasv.luna
+package com.tarkontech.pocketzero
 
 import android.app.Application
 import com.facebook.react.PackageList

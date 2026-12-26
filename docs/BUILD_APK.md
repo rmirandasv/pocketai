@@ -12,7 +12,7 @@ recursos.
 
 1. Subí el repo a GitHub y corré el workflow `.github/workflows/android-apk.yml`
    (o desde la pestaña Actions: "Build Android APK" -> "Run workflow").
-2. Cuando termine, bajá el artefacto `luna-apk` (un `.apk`).
+2. Cuando termine, bajá el artefacto `pocketzero-apk` (un `.apk`).
 3. Pasalo al teléfono y abrilo: Android te va a pedir permitir "instalar apps
    de orígenes desconocidos" para el explorador de archivos. Activá ese permiso
    solo para esa app.
