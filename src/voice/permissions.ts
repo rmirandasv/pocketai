@@ -43,7 +43,7 @@ export async function requestMicPermission(): Promise<MicPermissionState> {
   const result = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
     {
-      title: 'Pocket Zero necesita el microfono',
+      title: 'Pocket AI necesita el microfono',
       message:
         'Se usa solo mientras grabas. La voz se transcribe en el telefono y no se envia a ningun lado.',
       buttonPositive: 'Permitir',

@@ -1,9 +1,7 @@
-# POCKET ZERO
+# POCKET AI
 
-> Cero nube. Cero suscripcion. Cero cuenta. Cero telemetria.
-
-Tu IA vive en el telefono: ni una palabra de la conversacion sale del
-dispositivo.
+> Tu IA vive en el telefono: ni una palabra de la conversacion sale del
+> dispositivo.
 
 App React Native (bare, New Architecture) con un LLM **Qwen corriendo 100% en
 el dispositivo**. Sin servidor, sin API keys, sin red: el modelo se descarga
@@ -20,22 +18,24 @@ una vez y las respuestas se generan en el telefono.
 
 ## Nombre
 
-**POCKET ZERO**: la app entera, en tu bolsillo, sin depender de nadie.
+**POCKET AI**: la IA, completa, en tu bolsillo.
 
-El nombre son cuatro ceros, y cada uno es una promesa concreta:
-
-| Cero | Que significa |
-|---|---|
-| **Cero nube** | el modelo corre en el telefono; ninguna palabra de la conversacion sale del dispositivo |
-| **Cero suscripcion** | se paga una vez y se usa para siempre |
-| **Cero cuenta** | ni login, ni email, ni registro |
-| **Cero telemetria** | no se manda nada: ni metricas, ni crash reports, ni trazas |
-
-El repositorio, el paquete de npm, el proyecto de Xcode, el namespace de
-Android y el bundle de iOS se llaman todos **Pocket Zero**
-(`com.tarkontech.pocketzero` en Android e iOS). El motor de inferencia es
+El nombre dice justo lo que hace: una IA que cabe en el telefono y se usa sin
+internet. La app entera -el repositorio, el paquete de npm, el proyecto de
+Xcode, el namespace de Android y el bundle de iOS- se llama **Pocket AI**
+(`com.rmirandasv.pocketai` en Android e iOS). El motor de inferencia es
 llama.cpp, asi que el nombre no ata la app a una familia de modelos: se puede
 cambiar el GGUF subyacente sin tocar la marca.
+
+Y estas son las promesas que el proyecto se toma en serio:
+
+| Promesa | Que significa |
+|---|---|
+| **En el dispositivo** | el modelo corre en el telefono; ninguna palabra de la conversacion sale del dispositivo |
+| **Sin suscripcion** | se paga una vez y se usa para siempre |
+| **Sin cuenta** | ni login, ni email, ni registro |
+| **Sin telemetria** | no se manda nada: ni metricas, ni crash reports, ni trazas |
+| **Codigo abierto** | licencia MIT: se puede leer, auditar, compilar y modificar |
 
 ## Estructura
 
@@ -109,7 +109,11 @@ Todo esto se gestiona desde **Modelos -> Voz**; el boton de microfono esta en
 el chat.
 
 ## Correr
+
 ```bash
+git clone git@github.com:rmirandasv/pocketai.git
+cd pocketai
+
 # --legacy-peer-deps: sherpa-onnx declara un peer (el descargador en
 # segundo plano) que la app no usa y que no debe autolinkearse
 npm install --legacy-peer-deps
@@ -121,14 +125,14 @@ Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build.
 ## Verificar
 
 ```bash
-npm test                # 31 tests (seleccion, voz y estado)
+npm test                # 35 tests (seleccion, voz y estado)
 npx tsc --noEmit        # typecheck
 npx eslint . --ext .ts,.tsx
 ```
 
 ## Estado
 
-Verificado en esta maquina: typecheck limpio, 31/31 tests en verde, lint sin
+Verificado en esta maquina: typecheck limpio, 35/35 tests en verde, lint sin
 errores ni avisos, y el bundle de Metro para Android compila (2.5 MB).
 
 **No verificado**: la ejecucion en un telefono real (esta maquina no tiene
@@ -143,3 +147,20 @@ primer build del APK quedan del lado de quien tenga el SDK instalado.
 - Voz: falta el detector de voz (VAD) para no depender del boton, y la
   escucha en segundo plano.
 - Firma, versionado y configuracion de flavors para release.
+
+## Licencia
+
+**MIT**. Ver [LICENSE](LICENSE).
+
+Pocket AI es software libre: se puede usar, copiar, modificar y publicar,
+incluido en trabajos comerciales, manteniendo la aviso de copyright.
+
+## Creditos
+
+- **llama.cpp** / [llama.rn](https://github.com/mybigday/llama.rn): motor de
+  inferencia en el dispositivo.
+- **sherpa-onnx**: Whisper (transcripcion) y Piper (sintesis de voz).
+- **Qwen** (Alibaba Cloud): familia de modelos GGUF que corre la app.
+
+El proyecto original vive en [tarkontech/pocketzero](https://github.com/tarkontech/pocketzero),
+de donde viene la base del codigo.

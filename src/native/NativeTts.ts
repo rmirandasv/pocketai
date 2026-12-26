@@ -2,7 +2,7 @@
  * Acceso al TTS del sistema Android.
  *
  * No hay binding de React Native que exponga si una voz necesita red, y eso
- * es justo lo que hay que comprobar: la promesa de Pocket Zero es cero nube,
+ * es justo lo que hay que comprobar: la promesa de Pocket AI es cero nube,
  * asi que la app solo puede usar voces que funcionen sin conexion.
  *
  * Por eso el modulo devuelve el JSON de las voces con el campo

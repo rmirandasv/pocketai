@@ -1,4 +1,4 @@
-package com.tarkontech.pocketzero
+package com.rmirandasv.pocketai
 
 import android.app.Application
 import com.facebook.react.PackageList
@@ -6,7 +6,7 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
-import com.tarkontech.pocketzero.tts.TtsPackage
+import com.rmirandasv.pocketai.tts.TtsPackage
 
 class MainApplication : Application(), ReactApplication {
 

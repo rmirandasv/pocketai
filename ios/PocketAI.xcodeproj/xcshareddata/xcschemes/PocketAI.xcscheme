@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "PocketZero.app"
-               BlueprintName = "PocketZero"
-               ReferencedContainer = "container:PocketZero.xcodeproj">
+               BuildableName = "PocketAI.app"
+               BlueprintName = "PocketAI"
+               ReferencedContainer = "container:PocketAI.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "PocketZeroTests.xctest"
-               BlueprintName = "PocketZeroTests"
-               ReferencedContainer = "container:PocketZero.xcodeproj">
+               BuildableName = "PocketAITests.xctest"
+               BlueprintName = "PocketAITests"
+               ReferencedContainer = "container:PocketAI.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "PocketZero.app"
-            BlueprintName = "PocketZero"
-            ReferencedContainer = "container:PocketZero.xcodeproj">
+            BuildableName = "PocketAI.app"
+            BlueprintName = "PocketAI"
+            ReferencedContainer = "container:PocketAI.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "PocketZero.app"
-            BlueprintName = "PocketZero"
-            ReferencedContainer = "container:PocketZero.xcodeproj">
+            BuildableName = "PocketAI.app"
+            BlueprintName = "PocketAI"
+            ReferencedContainer = "container:PocketAI.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

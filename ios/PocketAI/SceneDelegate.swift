@@ -30,7 +30,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #endif
     
     reactNativeFactory?.startReactNative(
-      withModuleName: "PocketZero",
+      withModuleName: "PocketAI",
       in: window,
       connectionOptions: connectionOptions
     )

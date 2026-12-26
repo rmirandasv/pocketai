@@ -1,13 +1,14 @@
 {
-  "name": "pocketzero",
+  "name": "pocketai",
   "version": "0.0.1",
   "private": true,
+  "license": "MIT",
   "codegenConfig": {
-    "name": "PocketZeroSpecs",
+    "name": "PocketAISpecs",
     "type": "modules",
     "jsSrcsDir": "src/native",
     "android": {
-      "javaPackageName": "com.tarkontech.pocketzero.tts"
+      "javaPackageName": "com.rmirandasv.pocketai.tts"
     }
   },
   "scripts": {

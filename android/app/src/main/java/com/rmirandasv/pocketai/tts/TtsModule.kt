@@ -1,4 +1,4 @@
-package com.tarkontech.pocketzero.tts
+package com.rmirandasv.pocketai.tts
 
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -80,7 +80,7 @@ class TtsModule(reactContext: ReactApplicationContext) : NativeTtsSpec(reactCont
           tts.voice = voice
         }
 
-        val utteranceId = "pz-${System.currentTimeMillis()}"
+        val utteranceId = "pa-${System.currentTimeMillis()}"
         tts.setOnUtteranceProgressListener(
           object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}

@@ -400,7 +400,7 @@ export function AppProvider({children}: {children: React.ReactNode}) {
         setVoiceError(
           permission === 'blocked'
             ? 'El microfono esta bloqueado. Activalo en Ajustes del telefono.'
-            : 'Pocket Zero necesita el microfono para escucharte.',
+            : 'Pocket AI necesita el microfono para escucharte.',
         );
         return;
       }

@@ -11,6 +11,8 @@ on:
       - 'android/**'
       - 'src/**'
       - 'App.tsx'
+      - 'app.json'
+      - 'index.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/android-apk.yml'
@@ -110,7 +112,7 @@ jobs:
       - name: Subir el APK
         uses: actions/upload-artifact@v4
         with:
-          name: pocketzero-apk
+          name: pocketai-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
           if-no-files-found: error

@@ -147,7 +147,7 @@ build local hace las cuatro. Los pesos reales de cada APK salen del
 artefacto que deja la CI.
 
 ## 6. Verificar que funciona
-- `npm test` -> tests de la lógica de selección y de voz (31 tests).
+- `npm test` -> tests de la lógica de selección y de voz (35 tests).
 - `npx tsc --noEmit` -> typecheck.
 - `npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/b.js`
   -> comprueba que todo el JS compila sin dispositivo.

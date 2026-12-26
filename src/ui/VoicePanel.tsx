@@ -31,7 +31,7 @@ export function VoicePanel() {
     <View>
       <Text style={styles.title}>Voz</Text>
       <Text style={styles.subtitle}>
-        Para hablarle a Pocket Zero hace falta un modelo que escuche y, si
+        Para hablarle a Pocket AI hace falta un modelo que escuche y, si
         queres que te responda con su propia voz, otro que hable.
       </Text>
 

@@ -1,4 +1,4 @@
-package com.tarkontech.pocketzero.tts
+package com.rmirandasv.pocketai.tts
 
 import com.facebook.react.TurboReactPackage
 import com.facebook.react.bridge.NativeModule
