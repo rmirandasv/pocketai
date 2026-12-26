@@ -15,12 +15,6 @@
 
 </div>
 
-<div align="center">
-  <img src="docs/screenshots/chat-response.jpg" width="235" alt="Local chat with a model answer">
-  <img src="docs/screenshots/models-catalog.jpg" width="235" alt="Model catalog with the device profile">
-  <img src="docs/screenshots/voice-settings.jpg" width="235" alt="Voice panel with the speech engine">
-</div>
-
 A bare React Native app (New Architecture) running a **Qwen LLM entirely on
 device**. No server, no API keys, no network: the model is downloaded once and
 the answers are generated on the phone.
@@ -33,6 +27,25 @@ the answers are generated on the phone.
   prompt) and tool-calling support
 - **Local voice**: it listens (Whisper) and answers (Piper or the phone's own
   voice), without sending anything off the device
+
+## Screenshots
+
+<div align="center">
+  <img src="docs/screenshots/chat-empty-state.jpg" width="230" alt="Empty state of the local chat">
+  <img src="docs/screenshots/chat-response.jpg" width="230" alt="Local chat with a model answer">
+  <img src="docs/screenshots/models-catalog.jpg" width="230" alt="Model catalog with the device profile">
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/voice-settings.jpg" width="230" alt="Voice panel with the speech engine">
+  <img src="docs/screenshots/voice-models.jpg" width="230" alt="Downloading the voice models">
+</div>
+
+- **Empty state** — before the first message, the app makes it clear where the answers come from.
+- **Local chat** — token-by-token streaming, with the real speed in tok/s.
+- **Catalog** — the app profiles the device and recommends the model that best fits the available RAM.
+- **Voice** — the speech engine and the transcription model, all on device.
+- **Download** — voice weights are fetched on demand with the same resumable mechanism as the LLM ones.
 
 ## The promises
 
@@ -53,32 +66,6 @@ the iOS bundle are all called **Pocket AI** (`com.rmirandasv.pocketai` on
 Android and iOS). The inference engine is llama.cpp, so the name does not tie
 the app to one model family: the underlying GGUF can be swapped without
 touching the brand.
-
-## Screenshots
-
-**Everything on device.** Before the first message, the app makes it clear
-where the answers come from.
-
-![Empty state of the local chat](docs/screenshots/chat-empty-state.jpg)
-
-**Local chat.** Token-by-token streaming, with the real speed in tok/s.
-
-![Local chat with a model answer](docs/screenshots/chat-response.jpg)
-
-**Model catalog.** The app profiles the device and recommends the model that
-best fits the available RAM.
-
-![Model catalog with the device profile](docs/screenshots/models-catalog.jpg)
-
-**Voice.** Pick the speech engine (the phone's own or Piper) and the
-transcription model, all on device.
-
-![Voice panel with the speech engine](docs/screenshots/voice-settings.jpg)
-
-**Downloading the voice weights.** Voice models are downloaded on demand with
-the same resumable mechanism as the LLM ones.
-
-![Downloading the voice models](docs/screenshots/voice-models.jpg)
 
 ## How it works
 
@@ -181,49 +168,6 @@ npm run lint            # eslint .
 The git hooks install themselves with `npm install` (husky). In a fresh clone
 you have to run `npm install` for them to be active.
 
-## Commits
-
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)
-and are validated by `commitlint` in the `commit-msg` hook. The format is
-**a single line of at most 100 characters**: no body and no footer.
-
-```
-feat(voice): add automatic voice activity detection
-fix(android): fix the TextToSpeech APIs
-chore: update dependencies
-```
-
-Allowed types: `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`, `test`,
-`perf`, `build`, `style` and `revert`. The scope is optional and lowercase.
-
-The other hooks:
-
-| Hook | What it runs |
-|---|---|
-| `pre-commit` | `npm run lint` |
-| `commit-msg` | `commitlint` on the message |
-| `pre-push` | `npm run lint && npm run typecheck && npm test` |
-
-## Status
-
-Verified on this machine: clean typecheck, 35/35 tests green, lint with no
-errors or warnings, and the Metro bundle for Android compiles (2.5 MB). The
-GitHub Actions workflow builds the release APK on every push to `main`.
-
-**Not verified**: running it on a real phone (this machine has no Android
-SDK, NDK or device). The codegen for the native TTS module and the first APK
-build are on whoever has the SDK installed.
-
-## What is still missing for production
-
-- Downloads that keep running if Android kills the app (today they resume when
-  you reopen it, but they do not continue on their own).
-- Vision: the `mmproj` file and `initMultimodal` are still needed to pass
-  images.
-- Voice: a voice activity detector (VAD) so the button is not required, plus
-  background listening.
-- Signing, versioning and release flavors.
-
 ## License
 
 **MIT**. See [LICENSE](LICENSE).
@@ -237,6 +181,3 @@ in commercial work, as long as you keep the copyright notice.
   device inference engine.
 - **sherpa-onnx**: Whisper (transcription) and Piper (speech synthesis).
 - **Qwen** (Alibaba Cloud): the GGUF model family that runs the app.
-
-The original project lives at [tarkontech/pocketzero](https://github.com/tarkontech/pocketzero),
-which is where the codebase comes from.

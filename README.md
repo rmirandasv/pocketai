@@ -15,12 +15,6 @@
 
 </div>
 
-<div align="center">
-  <img src="docs/screenshots/chat-response.jpg" width="235" alt="Chat local con una respuesta del modelo">
-  <img src="docs/screenshots/models-catalog.jpg" width="235" alt="Catalogo de modelos con el perfil del equipo">
-  <img src="docs/screenshots/voice-settings.jpg" width="235" alt="Panel de voz con el motor de sintesis">
-</div>
-
 App React Native (bare, New Architecture) con un LLM **Qwen corriendo 100% en
 el dispositivo**. Sin servidor, sin API keys, sin red: el modelo se descarga
 una vez y las respuestas se generan en el teléfono.
@@ -28,11 +22,30 @@ una vez y las respuestas se generan en el teléfono.
 - Motor de inferencia: **llama.rn** (binding de llama.cpp) sobre **GGUF**
 - Modelos: familia **Qwen** (Qwen 3.5 multimodal + Qwen 3 texto)
 - Seleccion **adaptativa por RAM**: la app elige sola el modelo que entra
-- Descargas **reanudables** con progreso visible
+- Descargas **reanumables** con progreso visible
 - Salida JSON con **decodificacion constrained** (schema limitado, no solo
   prompt) y soporte de tool calling
 - Voz **local**: te escucha (Whisper) y te responde (Piper o la voz del
   telefono), sin sacar nada del dispositivo
+
+## Capturas
+
+<div align="center">
+  <img src="docs/screenshots/chat-empty-state.jpg" width="230" alt="Estado vacío del chat local">
+  <img src="docs/screenshots/chat-response.jpg" width="230" alt="Chat local con una respuesta del modelo">
+  <img src="docs/screenshots/models-catalog.jpg" width="230" alt="Catálogo de modelos con el perfil del equipo">
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/voice-settings.jpg" width="230" alt="Panel de voz con el motor de síntesis">
+  <img src="docs/screenshots/voice-models.jpg" width="230" alt="Descarga de los modelos de voz">
+</div>
+
+- **Estado vacío** — antes del primer mensaje, la app deja claro de dónde salen las respuestas.
+- **Chat local** — streaming token a token, con la velocidad real en tok/s.
+- **Catálogo** — la app perfila el equipo y recomienda el modelo que mejor encaja con la RAM.
+- **Voz** — el motor de síntesis y el modelo de transcripción, todo en el dispositivo.
+- **Descarga** — los pesos de voz se bajan on-demand con el mismo mecanismo reanudable que los del LLM.
 
 ## Promesas
 
@@ -53,32 +66,6 @@ Android y el bundle de iOS se llaman todos **Pocket AI**
 (`com.rmirandasv.pocketai` en Android e iOS). El motor de inferencia es
 llama.cpp, asi que el nombre no ata la app a una familia de modelos: se puede
 cambiar el GGUF subyacente sin tocar la marca.
-
-## Capturas
-
-**Todo en el dispositivo.** Antes del primer mensaje, la app deja claro de
-dónde salen las respuestas.
-
-![Estado vacío del chat local](docs/screenshots/chat-empty-state.jpg)
-
-**Chat local.** Streaming token a token, con la velocidad real en tok/s.
-
-![Chat local con una respuesta del modelo](docs/screenshots/chat-response.jpg)
-
-**Catalogo de modelos.** La app perfila el equipo y recomienda el modelo que
-mejor encaja con la RAM disponible.
-
-![Catalogo de modelos con el perfil del equipo](docs/screenshots/models-catalog.jpg)
-
-**Voz.** Elige el motor de sintesis (la del teléfono o Piper) y el modelo de
-transcripcion, todo en el dispositivo.
-
-![Panel de voz con el motor de sintesis](docs/screenshots/voice-settings.jpg)
-
-**Descarga de los pesos de voz.** Los modelos de voz se descargan on-demand
-con el mismo mecanismo reanudable que los del LLM.
-
-![Descarga de los modelos de voz](docs/screenshots/voice-models.jpg)
 
 ## Como funciona
 
@@ -154,7 +141,7 @@ docs/
   screenshots/       capturas de la app
 ```
 
-## Correr
+## Ejecutar
 
 ```bash
 git clone git@github.com:rmirandasv/pocketai.git
@@ -180,48 +167,6 @@ npm run lint            # eslint .
 Los hooks de git se instalan solos con `npm install` (husky). En un clon
 nuevo hay que correr `npm install` para que queden activos.
 
-## Commits
-
-Los mensajes siguen [Conventional Commits](https://www.conventionalcommits.org)
-y los valida `commitlint` en el hook `commit-msg`. El formato es **una sola
-linea de 100 caracteres como maximo**: sin cuerpo y sin footer.
-
-```
-feat(voice): agregar deteccion de voz automatica
-fix(android): corregir APIs de TextToSpeech
-chore: actualizar dependencias
-```
-
-Tipos admitidos: `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`, `test`,
-`perf`, `build`, `style` y `revert`. El scope es opcional y va en minusculas.
-
-Los otros hooks:
-
-| Hook | Que corre |
-|---|---|
-| `pre-commit` | `npm run lint` |
-| `commit-msg` | `commitlint` sobre el mensaje |
-| `pre-push` | `npm run lint && npm run typecheck && npm test` |
-
-## Estado
-
-Verificado en esta maquina: typecheck limpio, 35/35 tests en verde, lint sin
-errores ni avisos, y el bundle de Metro para Android compila (2.5 MB). El
-workflow de GitHub Actions compila el APK release en cada push a `main`.
-
-**No verificado**: la ejecucion en un telefono real (esta maquina no tiene
-Android SDK, NDK ni dispositivo). El codegen del modulo nativo de TTS y el
-primer build del APK quedan del lado de quien tenga el SDK instalado.
-
-## Que falta para produccion
-
-- Descargas que sigan vivas si Android mata la app (hoy se reanudan al volver
-  a abrir, pero no continuan solas).
-- Vision: falta el `mmproj` y `initMultimodal` para pasar imagenes.
-- Voz: falta el detector de voz (VAD) para no depender del boton, y la
-  escucha en segundo plano.
-- Firma, versionado y configuracion de flavors para release.
-
 ## Licencia
 
 **MIT**. Ver [LICENSE](LICENSE).
@@ -235,6 +180,3 @@ incluido en trabajos comerciales, manteniendo el aviso de copyright.
   inferencia en el dispositivo.
 - **sherpa-onnx**: Whisper (transcripcion) y Piper (sintesis de voz).
 - **Qwen** (Alibaba Cloud): familia de modelos GGUF que corre la app.
-
-El proyecto original vive en [tarkontech/pocketzero](https://github.com/tarkontech/pocketzero),
-de donde viene la base del codigo.
