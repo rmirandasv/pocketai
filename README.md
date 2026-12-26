@@ -126,9 +126,36 @@ Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build.
 
 ```bash
 npm test                # 35 tests (seleccion, voz y estado)
-npx tsc --noEmit        # typecheck
-npx eslint . --ext .ts,.tsx
+npm run typecheck       # tsc --noEmit
+npm run lint            # eslint .
 ```
+
+Los hooks de git seinstallan solos con `npm install` (husky). En un clon
+nuevo hay que correr `npm install` para que queden activos.
+
+## Commits
+
+Los mensajes siguen [Conventional Commits](https://www.conventionalcommits.org)
+y los valida `commitlint` en el hook `commit-msg`. El formato es **una sola
+linea de 100 caracteres como maximo**: sin cuerpo y sin footer.
+
+```
+feat(voice): agregar deteccion de voz automatico
+fix(android): corregir APIs de TextToSpeech
+chore: actualizar dependencias
+```
+
+Tipos admitidos: `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`,
+`test`, `perf`, `build`, `style` y `revert`. El scope es opcional y va
+en minusculas.
+
+Los otros hooks:
+
+| Hook | Que corre |
+|---|---|
+| `pre-commit` | `npm run lint` |
+| `commit-msg` | `commitlint` sobre el mensaje |
+| `pre-push` | `npm run lint && npm run typecheck && npm test` |
 
 ## Estado
 
