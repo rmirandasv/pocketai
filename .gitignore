@@ -73,3 +73,23 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Secretos y configuracion local
+#
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Logs
+#
+*.log
+
+# Pesos de modelos: nunca van al repo (1-3 GB cada uno)
+#
+*.gguf
+*.litertlm

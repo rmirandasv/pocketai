@@ -1,0 +1,62 @@
+name: Build Android APK
+
+# Compila el APK en los runners de GitHub: tu maquina no necesita Android SDK,
+# NDK ni CMake, y no hace falta ningun emulador.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'src/**'
+      - 'App.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-apk.yml'
+
+jobs:
+  build:
+    name: Build release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar SDK, NDK y CMake
+        run: |
+          sdkmanager --licenses <<< "y" || true
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" \
+                      "ndk;28.2.13676358" "cmake;3.22.1"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Build del APK release
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Subir el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ondevice-qwen-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+          if-no-files-found: error
