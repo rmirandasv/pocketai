@@ -90,7 +90,7 @@ jobs:
       - name: Subir el APK
         uses: actions/upload-artifact@v4
         with:
-          name: ondevice-qwen-apk
+          name: luna-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
           if-no-files-found: error

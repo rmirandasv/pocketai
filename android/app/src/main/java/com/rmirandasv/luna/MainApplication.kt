@@ -1,4 +1,4 @@
-package com.ondeviceqwen
+package com.rmirandasv.luna
 
 import android.app.Application
 import com.facebook.react.PackageList

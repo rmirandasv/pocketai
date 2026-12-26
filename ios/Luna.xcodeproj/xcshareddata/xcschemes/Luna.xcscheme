@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "OnDeviceQwen.app"
-               BlueprintName = "OnDeviceQwen"
-               ReferencedContainer = "container:OnDeviceQwen.xcodeproj">
+               BuildableName = "Luna.app"
+               BlueprintName = "Luna"
+               ReferencedContainer = "container:Luna.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "OnDeviceQwenTests.xctest"
-               BlueprintName = "OnDeviceQwenTests"
-               ReferencedContainer = "container:OnDeviceQwen.xcodeproj">
+               BuildableName = "LunaTests.xctest"
+               BlueprintName = "LunaTests"
+               ReferencedContainer = "container:Luna.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "OnDeviceQwen.app"
-            BlueprintName = "OnDeviceQwen"
-            ReferencedContainer = "container:OnDeviceQwen.xcodeproj">
+            BuildableName = "Luna.app"
+            BlueprintName = "Luna"
+            ReferencedContainer = "container:Luna.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "OnDeviceQwen.app"
-            BlueprintName = "OnDeviceQwen"
-            ReferencedContainer = "container:OnDeviceQwen.xcodeproj">
+            BuildableName = "Luna.app"
+            BlueprintName = "Luna"
+            ReferencedContainer = "container:Luna.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

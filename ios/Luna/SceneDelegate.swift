@@ -30,7 +30,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #endif
     
     reactNativeFactory?.startReactNative(
-      withModuleName: "OnDeviceQwen",
+      withModuleName: "Luna",
       in: window,
       connectionOptions: connectionOptions
     )

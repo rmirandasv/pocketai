@@ -1,4 +1,9 @@
-# OnDeviceQwen
+# LUNA
+
+> **L**ocal **U**nified **N**eural **A**ssistant
+
+Tu IA vive en el telefono: ni una palabra de la conversacion sale del
+dispositivo.
 
 App React Native (bare, New Architecture) con un LLM **Qwen corriendo 100% en
 el dispositivo**. Sin servidor, sin API keys, sin red: el modelo se descarga
@@ -10,6 +15,21 @@ una vez y las respuestas se generan en el telefono.
 - Descargas **reanudables** con progreso visible
 - Salida JSON con **decodificacion constrained** (schema limitado, no solo
   prompt) y soporte de tool calling
+
+## Nombre
+
+**LUNA** = **L**ocal **U**nified **N**eural **A**ssistant.
+
+El nombre enuncia la unica promesa de la app: un modelo **local**, una sola
+app **unificada** (un solo chat, un solo motor, una sola conversacion) y
+**cero red**: nada de cuentas, ni API keys, ni servidores. La luna brilla con
+luz propia, sin pedir permiso a la nube.
+
+El repositorio, el paquete de npm, el proyecto de Xcode, el namespace de
+Android y el bundle de iOS se llaman todos **Luna** (`com.rmirandasv.luna`
+en Android e iOS). El motor de inferencia es llama.cpp, asi que el nombre no
+ata la app a una familia de modelos: se puede cambiar el GGUF subyacente sin
+tocar la marca.
 
 ## Estructura
 
