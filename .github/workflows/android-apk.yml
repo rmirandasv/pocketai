@@ -37,20 +37,48 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Las imagenes de ubuntu-latest ya traen el Android SDK y el sdkmanager
-      # en el PATH. No usamos android-actions/setup-android porque su paso
-      # interno intenta instalar el paquete 'tools', que ya no existe en el
-      # repositorio de SDK y hacia fallar el job.
+      # Cache del NDK y del CMake: son ~3 GB de descarga y no cambian entre
+      # builds, asi que un reintento no los vuelve a bajar.
+      - name: Cache del NDK y CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/ndk
+            ${{ env.ANDROID_HOME }}/cmake
+          key: android-ndk-cmake-${{ runner.os }}-${{ hashFiles('android/build.gradle') }}
+
+      # Las imagenes de ubuntu-latest traen el SDK pero el sdkmanager no esta
+      # en el PATH (vive en cmdline-tools/<version>/bin). Tampoco usamos
+      # android-actions/setup-android: su paso interno instala el paquete
+      # 'tools', que ya no existe en el repositorio de SDK.
       - name: Instalar SDK, NDK y CMake
         run: |
+          set -e
           echo "ANDROID_HOME=$ANDROID_HOME"
-          sdkmanager --version
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools"
-          sdkmanager --install "platforms;android-37"
-          sdkmanager --install "build-tools;37.0.0"
-          sdkmanager --install "ndk;28.2.13676358"
-          sdkmanager --install "cmake;3.22.1"
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::no se encontro sdkmanager en $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          export PATH="$(dirname "$SDKMANAGER"):$PATH"
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platform-tools"
+          # platform y build-tools los puede bajar el propio Gradle si faltan:
+          # si el nombre del paquete no existiera, que lo diga el build.
+          "$SDKMANAGER" --install "platforms;android-37" || echo "::warning::platforms;android-37 no disponible"
+          "$SDKMANAGER" --install "build-tools;37.0.0" || echo "::warning::build-tools;37.0.0 no disponible"
+          "$SDKMANAGER" --install "ndk;28.2.13676358"
+          "$SDKMANAGER" --install "cmake;3.22.1"
+
+      - name: Cache de Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Instalar dependencias
         run: npm ci
