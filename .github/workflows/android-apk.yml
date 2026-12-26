@@ -32,19 +32,25 @@ jobs:
           cache: npm
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+      # Las imagenes de ubuntu-latest ya traen el Android SDK y el sdkmanager
+      # en el PATH. No usamos android-actions/setup-android porque su paso
+      # interno intenta instalar el paquete 'tools', que ya no existe en el
+      # repositorio de SDK y hacia fallar el job.
       - name: Instalar SDK, NDK y CMake
         run: |
-          sdkmanager --licenses <<< "y" || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" \
-                      "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --version
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools"
+          sdkmanager --install "platforms;android-37"
+          sdkmanager --install "build-tools;37.0.0"
+          sdkmanager --install "ndk;28.2.13676358"
+          sdkmanager --install "cmake;3.22.1"
 
       - name: Instalar dependencias
         run: npm ci
