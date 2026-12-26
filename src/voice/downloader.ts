@@ -89,13 +89,25 @@ async function findModelDir(root: string): Promise<string | null> {
   return null;
 }
 
+/**
+ * true si la carpeta ya tiene los pesos del modelo.
+ *
+ * El nombre del .onnx cambia por familia, asi que no se puede pedir uno fijo:
+ * - whisper: base-encoder.onnx / base-decoder.onnx + base-tokens.txt
+ * - vits (piper): es_MX-ald-medium.onnx + tokens.txt
+ *
+ * Se busca cualquier .onnx y su archivo de tokens, que es lo que sherpa-onnx
+ * necesita para cargar el modelo.
+ */
 async function containsModelFile(dir: string): Promise<boolean> {
   try {
     const entries = await ReactNativeBlobUtil.fs.ls(dir, {stats: true});
-    return entries.some(
-      entry =>
-        entry.filename.startsWith('model') && entry.filename.endsWith('.onnx'),
-    );
+    const files = entries
+      .filter(entry => entry.type !== 'directory')
+      .map(entry => String(entry.filename ?? '').toLowerCase());
+    const hasModel = files.some(name => name.endsWith('.onnx'));
+    const hasTokens = files.some(name => name.includes('tokens'));
+    return hasModel && hasTokens;
   } catch {
     return false;
   }
