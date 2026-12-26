@@ -1,0 +1,84 @@
+# OnDeviceQwen
+
+App React Native (bare, New Architecture) con un LLM **Qwen corriendo 100% en
+el dispositivo**. Sin servidor, sin API keys, sin red: el modelo se descarga
+una vez y las respuestas se generan en el telefono.
+
+- Motor de inferencia: **llama.rn** (binding de llama.cpp) sobre **GGUF**
+- Modelos: familia **Qwen** (Qwen 3.5 multimodal + Qwen 3 texto)
+- Seleccion **adaptativa por RAM**: la app elige sola el modelo que entra
+- Descargas **reanudables** con progreso visible
+- Salida JSON con **decodificacion constrained** (schema limitado, no solo
+  prompt) y soporte de tool calling
+
+## Estructura
+
+```
+src/
+  ondevice/
+    catalog.ts     catalogo de modelos Qwen GGUF (URLs, pesos, contexto)
+    tier.ts        seleccion adaptativa por RAM (logica pura, testeada)
+    device.ts      perfilado del equipo (RAM, disco, sistema)
+    downloader.ts  descarga reanudable con progreso y hash
+    engine.ts      wrapper de llama.rn: streaming, JSON constreñido, bench
+    store.ts       persistencia de preferencias
+  state/AppState.tsx  estado global (modelo activo, engine, chat)
+  ui/               ChatScreen, ModelScreen, DeviceScreen
+docs/ANDROID_BUILD.md  pasos de build en Android
+```
+
+## Como funciona
+
+1. **Perfil**: se leen RAM total, RAM en uso y disco libre.
+2. **Seleccion**: se elige el modelo mas capaz que entre en la RAM
+   *disponible* (total menos lo que ya usa el sistema), con margen de 1.8x
+   para runtime y KV cache.
+3. **Descarga**: el GGUF se baja on-demand al directorio de Documentos de la
+   app. Si se interrumpe, la descarga continua donde quedo.
+4. **Carga**: `initLlama` con contexto acotado, KV cache en q8_0 y parametros
+   de memoria ajustados segun el equipo (y segun si el modelo es hibrido).
+5. **Chat**: streaming token a token, con la velocidad medida en tok/s.
+
+### Modelos del catalogo
+
+| Modelo | Params | Cuant | Descarga | Contexto | Modalidades |
+|---|---|---|---|---|---|
+| Qwen 3.5 2B | 2B | UD-Q4_K_XL | 3.1 GB | 256K | texto + imagen |
+| Qwen 3.5 0.8B | 0.8B | UD-Q4_K_XL | 1.3 GB | 256K | texto + imagen |
+| Qwen 3 1.7B | 1.7B | Q8_0 | 1.8 GB | 32K | texto |
+| Qwen 3 0.6B | 0.6B | Q8_0 | 0.6 GB | 32K | texto |
+| Qwen 3 4B | 4B | Q8_0 | 4.4 GB | 32K | texto |
+
+## Correr
+
+```bash
+npm install
+npx react-native run-android     # requiere Android SDK + NDK + CMake
+```
+
+Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build.
+
+## Verificar
+
+```bash
+npm test                # 14 tests de la logica de seleccion
+npx tsc --noEmit        # typecheck
+npx eslint . --ext .ts,.tsx
+```
+
+## Estado
+
+Verificado en esta maquina: typecheck limpio, 14/14 tests en verde, lint sin
+errores, y el bundle de Metro para Android compila (2.1 MB).
+
+**No verificado**: la ejecucion en un telefono real (esta maquina no tiene
+Android SDK ni dispositivo). El primer build del APK y las pruebas en hardware
+quedan del lado de quien tenga el SDK instalado.
+
+## Que falta para produccion
+
+- Descargas que sigan vivas si Android mata la app (hoy se reanudan al volver
+  a abrir, pero no continuan solas).
+- Vision: falta el `mmproj` y `initMultimodal` para pasar imagenes.
+- Audio: falta integrar `whisper.rn` (mismo motor) para dictado y TTS.
+- Firma, versionado y configuracion de flavors para release.
