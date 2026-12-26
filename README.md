@@ -1,11 +1,29 @@
+<div align="center">
+
 # POCKET AI
 
-> Tu IA vive en el telefono: ni una palabra de la conversacion sale del
-> dispositivo.
+**Tu IA vive en el teléfono: ni una palabra de la conversación sale del dispositivo.**
+
+[**Español**](README.md) · [English](README.en.md)
+
+[![MIT License](https://img.shields.io/github/license/rmirandasv/pocketai)](LICENSE)
+[![Build APK](https://github.com/rmirandasv/pocketai/actions/workflows/android-apk.yml/badge.svg)](https://github.com/rmirandasv/pocketai/actions/workflows/android-apk.yml)
+![React Native](https://img.shields.io/badge/React%20Native-0.89.1-61dafb)
+![Android](https://img.shields.io/badge/Android-24%2B-3DDC84)
+![iOS](https://img.shields.io/badge/iOS-15%2B-000000)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
+<div align="center">
+  <img src="docs/screenshots/chat-response.jpg" width="235" alt="Chat local con una respuesta del modelo">
+  <img src="docs/screenshots/models-catalog.jpg" width="235" alt="Catalogo de modelos con el perfil del equipo">
+  <img src="docs/screenshots/voice-settings.jpg" width="235" alt="Panel de voz con el motor de sintesis">
+</div>
 
 App React Native (bare, New Architecture) con un LLM **Qwen corriendo 100% en
 el dispositivo**. Sin servidor, sin API keys, sin red: el modelo se descarga
-una vez y las respuestas se generan en el telefono.
+una vez y las respuestas se generan en el teléfono.
 
 - Motor de inferencia: **llama.rn** (binding de llama.cpp) sobre **GGUF**
 - Modelos: familia **Qwen** (Qwen 3.5 multimodal + Qwen 3 texto)
@@ -16,18 +34,7 @@ una vez y las respuestas se generan en el telefono.
 - Voz **local**: te escucha (Whisper) y te responde (Piper o la voz del
   telefono), sin sacar nada del dispositivo
 
-## Nombre
-
-**POCKET AI**: la IA, completa, en tu bolsillo.
-
-El nombre dice justo lo que hace: una IA que cabe en el telefono y se usa sin
-internet. La app entera -el repositorio, el paquete de npm, el proyecto de
-Xcode, el namespace de Android y el bundle de iOS- se llama **Pocket AI**
-(`com.rmirandasv.pocketai` en Android e iOS). El motor de inferencia es
-llama.cpp, asi que el nombre no ata la app a una familia de modelos: se puede
-cambiar el GGUF subyacente sin tocar la marca.
-
-Y estas son las promesas que el proyecto se toma en serio:
+## Promesas
 
 | Promesa | Que significa |
 |---|---|
@@ -37,29 +44,41 @@ Y estas son las promesas que el proyecto se toma en serio:
 | **Sin telemetria** | no se manda nada: ni metricas, ni crash reports, ni trazas |
 | **Codigo abierto** | licencia MIT: se puede leer, auditar, compilar y modificar |
 
-## Estructura
+El nombre son dos palabras, y cada una es una promesa concreta: **Pocket**
+(dentro del bolsillo, sin depender de nadie) e **AI** (una IA de verdad, no
+un chatbot que reenvia tus preguntas a un servidor).
 
-```
-src/
-  ondevice/
-    catalog.ts     catalogo de modelos Qwen GGUF (URLs, pesos, contexto)
-    tier.ts        seleccion adaptativa por RAM (logica pura, testeada)
-    device.ts      perfilado del equipo (RAM, disco, sistema)
-    downloader.ts  descarga reanudable con progreso y hash
-    engine.ts      wrapper de llama.rn: streaming, JSON constreñido, bench
-    store.ts       persistencia de preferencias
-  voice/
-    catalog.ts     modelos de voz: Whisper (escucha) y Piper (habla)
-    tier.ts        eleccion de modelo de voz segun la RAM del equipo
-    recorder.ts    captura de microfono (PCM 16 kHz)
-    stt.ts         transcripcion local con sherpa-onnx
-    tts.ts         salida de voz: del telefono o Piper
-    voiceController.ts  maquina de estados de la conversacion por voz
-  native/NativeTts.ts  spec del modulo nativo de TTS del sistema
-  state/AppState.tsx  estado global (modelo activo, engine, chat, voz)
-  ui/               ChatScreen, ModelScreen, DeviceScreen, VoicePanel
-docs/ANDROID_BUILD.md  pasos de build en Android
-```
+El repositorio, el paquete de npm, el proyecto de Xcode, el namespace de
+Android y el bundle de iOS se llaman todos **Pocket AI**
+(`com.rmirandasv.pocketai` en Android e iOS). El motor de inferencia es
+llama.cpp, asi que el nombre no ata la app a una familia de modelos: se puede
+cambiar el GGUF subyacente sin tocar la marca.
+
+## Capturas
+
+**Todo en el dispositivo.** Antes del primer mensaje, la app deja claro de
+dónde salen las respuestas.
+
+![Estado vacío del chat local](docs/screenshots/chat-empty-state.jpg)
+
+**Chat local.** Streaming token a token, con la velocidad real en tok/s.
+
+![Chat local con una respuesta del modelo](docs/screenshots/chat-response.jpg)
+
+**Catalogo de modelos.** La app perfila el equipo y recomienda el modelo que
+mejor encaja con la RAM disponible.
+
+![Catalogo de modelos con el perfil del equipo](docs/screenshots/models-catalog.jpg)
+
+**Voz.** Elige el motor de sintesis (la del teléfono o Piper) y el modelo de
+transcripcion, todo en el dispositivo.
+
+![Panel de voz con el motor de sintesis](docs/screenshots/voice-settings.jpg)
+
+**Descarga de los pesos de voz.** Los modelos de voz se descargan on-demand
+con el mismo mecanismo reanudable que los del LLM.
+
+![Descarga de los modelos de voz](docs/screenshots/voice-models.jpg)
 
 ## Como funciona
 
@@ -75,13 +94,13 @@ docs/ANDROID_BUILD.md  pasos de build en Android
 
 ### Modelos del catalogo
 
-| Modelo | Params | Cuant | Descarga | Contexto | Modalidades |
-|---|---|---|---|---|---|
-| Qwen 3.5 2B | 2B | UD-Q4_K_XL | 3.1 GB | 256K | texto + imagen |
-| Qwen 3.5 0.8B | 0.8B | UD-Q4_K_XL | 1.3 GB | 256K | texto + imagen |
-| Qwen 3 1.7B | 1.7B | Q8_0 | 1.8 GB | 32K | texto |
-| Qwen 3 0.6B | 0.6B | Q8_0 | 0.6 GB | 32K | texto |
-| Qwen 3 4B | 4B | Q8_0 | 4.4 GB | 32K | texto |
+| Modelo | Params | Cuant | Descarga | Contexto | Modalidades | RAM minima |
+|---|---|---|---|---|---|---|
+| Qwen 3.5 2B | 2B | UD-Q4_K_XL | 3.1 GB | 256K | texto + imagen | 8 GB |
+| Qwen 3.5 0.8B | 0.8B | UD-Q4_K_XL | 1.3 GB | 256K | texto + imagen | 4 GB |
+| Qwen 3 1.7B | 1.7B | Q8_0 | 1.8 GB | 32K | texto | 6 GB |
+| Qwen 3 0.6B | 0.6B | Q8_0 | 0.6 GB | 32K | texto | 4 GB |
+| Qwen 3 4B | 4B | Q8_0 | 4.4 GB | 32K | texto | 8 GB |
 
 ## Voz
 
@@ -108,6 +127,33 @@ LLM **como texto**, por el mismo camino que el chat escrito.
 Todo esto se gestiona desde **Modelos -> Voz**; el boton de microfono esta en
 el chat.
 
+## Estructura
+
+```
+src/
+  ondevice/
+    catalog.ts     catalogo de modelos Qwen GGUF (URLs, pesos, contexto)
+    tier.ts        seleccion adaptativa por RAM (logica pura, testeada)
+    device.ts      perfilado del equipo (RAM, disco, sistema)
+    downloader.ts  descarga reanudable con progreso y hash
+    engine.ts      wrapper de llama.rn: streaming, JSON constreñido, bench
+    store.ts       persistencia de preferencias
+  voice/
+    catalog.ts     modelos de voz: Whisper (escucha) y Piper (habla)
+    tier.ts        eleccion de modelo de voz segun la RAM del equipo
+    recorder.ts    captura de microfono (PCM 16 kHz)
+    stt.ts         transcripcion local con sherpa-onnx
+    tts.ts         salida de voz: del telefono o Piper
+    voiceController.ts  maquina de estados de la conversacion por voz
+  native/NativeTts.ts  spec del modulo nativo de TTS del sistema
+  state/AppState.tsx  estado global (modelo activo, engine, chat, voz)
+  ui/               ChatScreen, ModelScreen, DeviceScreen, VoicePanel
+docs/
+  ANDROID_BUILD.md   pasos de build en Android
+  BUILD_APK.md       como instalar el APK en tu telefono
+  screenshots/       capturas de la app
+```
+
 ## Correr
 
 ```bash
@@ -120,7 +166,8 @@ npm install --legacy-peer-deps
 npx react-native run-android     # requiere Android SDK + NDK + CMake
 ```
 
-Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build.
+Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build y
+`docs/BUILD_APK.md` para instalar el APK en un telefono.
 
 ## Verificar
 
@@ -130,7 +177,7 @@ npm run typecheck       # tsc --noEmit
 npm run lint            # eslint .
 ```
 
-Los hooks de git seinstallan solos con `npm install` (husky). En un clon
+Los hooks de git se instalan solos con `npm install` (husky). En un clon
 nuevo hay que correr `npm install` para que queden activos.
 
 ## Commits
@@ -140,14 +187,13 @@ y los valida `commitlint` en el hook `commit-msg`. El formato es **una sola
 linea de 100 caracteres como maximo**: sin cuerpo y sin footer.
 
 ```
-feat(voice): agregar deteccion de voz automatico
+feat(voice): agregar deteccion de voz automatica
 fix(android): corregir APIs de TextToSpeech
 chore: actualizar dependencias
 ```
 
-Tipos admitidos: `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`,
-`test`, `perf`, `build`, `style` y `revert`. El scope es opcional y va
-en minusculas.
+Tipos admitidos: `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`, `test`,
+`perf`, `build`, `style` y `revert`. El scope es opcional y va en minusculas.
 
 Los otros hooks:
 
@@ -160,7 +206,8 @@ Los otros hooks:
 ## Estado
 
 Verificado en esta maquina: typecheck limpio, 35/35 tests en verde, lint sin
-errores ni avisos, y el bundle de Metro para Android compila (2.5 MB).
+errores ni avisos, y el bundle de Metro para Android compila (2.5 MB). El
+workflow de GitHub Actions compila el APK release en cada push a `main`.
 
 **No verificado**: la ejecucion en un telefono real (esta maquina no tiene
 Android SDK, NDK ni dispositivo). El codegen del modulo nativo de TTS y el
@@ -180,7 +227,7 @@ primer build del APK quedan del lado de quien tenga el SDK instalado.
 **MIT**. Ver [LICENSE](LICENSE).
 
 Pocket AI es software libre: se puede usar, copiar, modificar y publicar,
-incluido en trabajos comerciales, manteniendo la aviso de copyright.
+incluido en trabajos comerciales, manteniendo el aviso de copyright.
 
 ## Creditos
 
