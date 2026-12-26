@@ -1,6 +1,7 @@
 package com.tarkontech.pocketzero.tts
 
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -26,7 +27,10 @@ class TtsModule(reactContext: ReactApplicationContext) : NativeTtsSpec(reactCont
     engine = TextToSpeech(reactContext.applicationContext) { status ->
       if (status == TextToSpeech.SUCCESS) {
         try {
-          engine?.setNetworkConnectionRequired(false)
+          // API oculta: no esta en el SDK publico, se llama por reflexion.
+          TextToSpeech::class.java
+            .getMethod("setNetworkConnectionRequired", Boolean::class.javaPrimitiveType)
+            .invoke(engine, false)
         } catch (e: Throwable) {
           // algunos motores no lo soportan: se sigue igual
         }
@@ -78,7 +82,7 @@ class TtsModule(reactContext: ReactApplicationContext) : NativeTtsSpec(reactCont
 
         val utteranceId = "pz-${System.currentTimeMillis()}"
         tts.setOnUtteranceProgressListener(
-          object : TextToSpeech.OnUtteranceProgressListener {
+          object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
 
             override fun onDone(id: String?) {
@@ -125,7 +129,7 @@ class TtsModule(reactContext: ReactApplicationContext) : NativeTtsSpec(reactCont
     json.put("locale", voice.locale.toString())
     json.put("quality", voice.quality)
     json.put("latency", voice.latency)
-    json.put("requiresNetwork", voice.requiresNetworkConnection)
+    json.put("requiresNetwork", voice.isNetworkConnectionRequired)
     return json
   }
 

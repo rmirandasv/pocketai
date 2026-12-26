@@ -93,3 +93,6 @@ GoogleService-Info.plist
 #
 *.gguf
 *.litertlm
+
+# artefactos generados por el build (llama.rn copia los .so de Hexagon)
+android/app/src/main/assets/
