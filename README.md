@@ -15,6 +15,8 @@ una vez y las respuestas se generan en el telefono.
 - Descargas **reanudables** con progreso visible
 - Salida JSON con **decodificacion constrained** (schema limitado, no solo
   prompt) y soporte de tool calling
+- Voz **local**: te escucha (Whisper) y te responde (Piper o la voz del
+  telefono), sin sacar nada del dispositivo
 
 ## Nombre
 
@@ -46,8 +48,16 @@ src/
     downloader.ts  descarga reanudable con progreso y hash
     engine.ts      wrapper de llama.rn: streaming, JSON constreñido, bench
     store.ts       persistencia de preferencias
-  state/AppState.tsx  estado global (modelo activo, engine, chat)
-  ui/               ChatScreen, ModelScreen, DeviceScreen
+  voice/
+    catalog.ts     modelos de voz: Whisper (escucha) y Piper (habla)
+    tier.ts        eleccion de modelo de voz segun la RAM del equipo
+    recorder.ts    captura de microfono (PCM 16 kHz)
+    stt.ts         transcripcion local con sherpa-onnx
+    tts.ts         salida de voz: del telefono o Piper
+    voiceController.ts  maquina de estados de la conversacion por voz
+  native/NativeTts.ts  spec del modulo nativo de TTS del sistema
+  state/AppState.tsx  estado global (modelo activo, engine, chat, voz)
+  ui/               ChatScreen, ModelScreen, DeviceScreen, VoicePanel
 docs/ANDROID_BUILD.md  pasos de build en Android
 ```
 
@@ -73,10 +83,36 @@ docs/ANDROID_BUILD.md  pasos de build en Android
 | Qwen 3 0.6B | 0.6B | Q8_0 | 0.6 GB | 32K | texto |
 | Qwen 3 4B | 4B | Q8_0 | 4.4 GB | 32K | texto |
 
-## Correr
+## Voz
 
+La voz es un canal mas, no otro sistema: lo que dice el microfono entra al
+LLM **como texto**, por el mismo camino que el chat escrito.
+
+| Pieza | Motor | Descarga | Nota |
+|---|---|---|---|
+| Escuchar | Whisper tiny (sherpa-onnx) | 111 MB | el mas liviano: de 4 a 6 GB de RAM |
+| Escuchar | Whisper base (sherpa-onnx) | 198 MB | mas preciso: desde 6 GB de RAM |
+| Hablar | voz del telefono | 0 MB | solo si funciona sin conexion |
+| Hablar | Piper es_MX / es_ES | 64 MB | se descarga una vez y suena igual en cualquier telefono |
+
+- **Push-to-talk**: se mantiene apretado el boton del microfono para hablar;
+  con un toque queda grabando hasta el siguiente toque.
+- **Sin detector de voz**: sherpa-onnx no trae VAD, asi que el corte es manual
+  (o automatico a los 30 segundos).
+- **Cero nube de verdad**: la voz del telefono solo se usa si tiene una voz en
+  espanol que funcione sin conexion (`requiresNetwork = false`). Si no hay
+  ninguna, la app lo avisa y ofrece Piper.
+- Los pesos de voz se descargan on-demand con el mismo mecanismo reanudable que
+  los del LLM, y se eligen solos segun la RAM del equipo.
+
+Todo esto se gestiona desde **Modelos -> Voz**; el boton de microfono esta en
+el chat.
+
+## Correr
 ```bash
-npm install
+# --legacy-peer-deps: sherpa-onnx declara un peer (el descargador en
+# segundo plano) que la app no usa y que no debe autolinkearse
+npm install --legacy-peer-deps
 npx react-native run-android     # requiere Android SDK + NDK + CMake
 ```
 
@@ -85,24 +121,25 @@ Ver `docs/ANDROID_BUILD.md` para los pasos exactos de build.
 ## Verificar
 
 ```bash
-npm test                # 14 tests de la logica de seleccion
+npm test                # 31 tests (seleccion, voz y estado)
 npx tsc --noEmit        # typecheck
 npx eslint . --ext .ts,.tsx
 ```
 
 ## Estado
 
-Verificado en esta maquina: typecheck limpio, 14/14 tests en verde, lint sin
-errores, y el bundle de Metro para Android compila (2.1 MB).
+Verificado en esta maquina: typecheck limpio, 31/31 tests en verde, lint sin
+errores ni avisos, y el bundle de Metro para Android compila (2.5 MB).
 
 **No verificado**: la ejecucion en un telefono real (esta maquina no tiene
-Android SDK ni dispositivo). El primer build del APK y las pruebas en hardware
-quedan del lado de quien tenga el SDK instalado.
+Android SDK, NDK ni dispositivo). El codegen del modulo nativo de TTS y el
+primer build del APK quedan del lado de quien tenga el SDK instalado.
 
 ## Que falta para produccion
 
 - Descargas que sigan vivas si Android mata la app (hoy se reanudan al volver
   a abrir, pero no continuan solas).
 - Vision: falta el `mmproj` y `initMultimodal` para pasar imagenes.
-- Audio: falta integrar `whisper.rn` (mismo motor) para dictado y TTS.
+- Voz: falta el detector de voz (VAD) para no depender del boton, y la
+  escucha en segundo plano.
 - Firma, versionado y configuracion de flavors para release.

@@ -30,7 +30,31 @@ import {
   writeSettings,
 } from '../ondevice';
 
+import {
+  MicPermissionState,
+  PiperOutput,
+  SystemTtsOutput,
+  SystemVoice,
+  VoiceController,
+  VoiceDownloadProgress,
+  VoiceModelId,
+  VoiceStatus,
+  VoiceStt,
+  VOICE_MODELS,
+  checkMicPermission,
+  downloadVoiceModel,
+  isVoiceModelReady,
+  openAppSettings,
+  pickVoiceModel,
+  requestMicPermission,
+  listSystemVoices,
+  resolveVoiceModelDir,
+  voiceModelById,
+} from '../voice';
+
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+export type TtsEngine = 'system' | 'piper';
 
 interface AppContextValue {
   facts: DeviceFacts | null;
@@ -45,12 +69,34 @@ interface AppContextValue {
   streaming: boolean;
   lastSpeed: number | null;
 
+  // Voz
+  voiceStatus: VoiceStatus;
+  voiceLevel: number;
+  voiceError: string | null;
+  voiceEnabled: boolean;
+  micPermission: MicPermissionState;
+  sttModelId: VoiceModelId | null;
+  ttsModelId: VoiceModelId | null;
+  ttsEngine: TtsEngine;
+  voiceModelsReady: Partial<Record<VoiceModelId, boolean>>;
+  voiceDownload: VoiceDownloadProgress | null;
+  systemVoices: SystemVoice[];
+
   refresh: () => Promise<void>;
   downloadAndUse: (id: ModelId) => Promise<void>;
   selectModel: (id: ModelId) => Promise<void>;
   send: (text: string) => Promise<void>;
   stop: () => Promise<void>;
   clearChat: () => void;
+
+  startVoiceRecording: () => Promise<void>;
+  stopVoiceRecording: () => Promise<void>;
+  stopVoice: () => Promise<void>;
+  downloadVoice: (id: VoiceModelId) => Promise<void>;
+  selectVoiceModel: (id: VoiceModelId) => Promise<void>;
+  setTtsEngine: (engine: TtsEngine) => Promise<void>;
+  setVoiceEnabled: (enabled: boolean) => Promise<void>;
+  openMicSettings: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -69,6 +115,8 @@ const SYSTEM_PROMPT =
 
 const ALL_MODEL_IDS = Object.keys(MODELS) as ModelId[];
 
+const ALL_VOICE_MODEL_IDS = Object.keys(VOICE_MODELS) as VoiceModelId[];
+
 export function AppProvider({children}: {children: React.ReactNode}) {
   const [facts, setFacts] = useState<DeviceFacts | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -82,13 +130,34 @@ export function AppProvider({children}: {children: React.ReactNode}) {
   const [streaming, setStreaming] = useState(false);
   const [lastSpeed, setLastSpeed] = useState<number | null>(null);
 
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>('idle');
+  const [voiceLevel, setVoiceLevel] = useState(0);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceEnabled, setVoiceEnabledState] = useState(false);
+  const [micPermission, setMicPermission] = useState<MicPermissionState>('unknown');
+  const [sttModelId, setSttModelId] = useState<VoiceModelId | null>(null);
+  const [ttsModelId, setTtsModelId] = useState<VoiceModelId | null>(null);
+  const [ttsEngine, setTtsEngineState] = useState<TtsEngine>('system');
+  const [voiceModelsReady, setVoiceModelsReady] = useState<
+    Partial<Record<VoiceModelId, boolean>>
+  >({});
+  const [voiceDownload, setVoiceDownload] = useState<VoiceDownloadProgress | null>(
+    null,
+  );
+  const [systemVoices, setSystemVoices] = useState<SystemVoice[]>([]);
+
   const engineRef = useRef<OnDeviceEngine | null>(null);
   const abortRef = useRef(false);
-  // Refs para que los callbacks no dependan de valores capturados old.
   const factsRef = useRef<DeviceFacts | null>(null);
   const downloadedRef = useRef<Partial<Record<ModelId, boolean>>>({});
   const activeModelRef = useRef<OnDeviceModel | null>(null);
   const selectionRef = useRef<Selection | null>(null);
+  const voiceRef = useRef<VoiceController | null>(null);
+  const sendRef = useRef<(text: string) => Promise<void>>(async () => undefined);
+  const sttModelIdRef = useRef<VoiceModelId | null>(null);
+  const ttsModelIdRef = useRef<VoiceModelId | null>(null);
+  const ttsEngineRef = useRef<TtsEngine>('system');
+  const voiceEnabledRef = useRef(false);
 
   const loadEngine = useCallback(async (id: ModelId) => {
     setStatus('loading');
@@ -163,6 +232,34 @@ export function AppProvider({children}: {children: React.ReactNode}) {
     downloadedRef.current = next;
     setDownloaded(next);
 
+    // Voz: que modelos hay listos y cual usar por defecto.
+    const voiceReady: Partial<Record<VoiceModelId, boolean>> = {};
+    for (const id of ALL_VOICE_MODEL_IDS) {
+      voiceReady[id] = await isVoiceModelReady(id);
+    }
+    setVoiceModelsReady(voiceReady);
+
+    const profile = toProfile(deviceFacts);
+    const sttChoice = pickVoiceModel(profile, 'stt');
+    const ttsChoice = pickVoiceModel(profile, 'tts');
+
+    const stt = settings.sttModelId ?? sttChoice.model.id;
+    const tts = settings.ttsModelId ?? ttsChoice.model.id;
+    sttModelIdRef.current = stt;
+    ttsModelIdRef.current = tts;
+    setSttModelId(stt);
+    setTtsModelId(tts);
+
+    const engineChoice = settings.ttsEngine ?? 'system';
+    ttsEngineRef.current = engineChoice;
+    setTtsEngineState(engineChoice);
+
+    const enabled = settings.voiceEnabled ?? false;
+    voiceEnabledRef.current = enabled;
+    setVoiceEnabledState(enabled);
+
+    setMicPermission(await checkMicPermission());
+
     const preferred: ModelId | undefined =
       settings.pinnedModelId ?? computed.model.id;
 
@@ -174,7 +271,6 @@ export function AppProvider({children}: {children: React.ReactNode}) {
       setActiveModel(null);
     }
   }, [loadEngine]);
-
   const selectModel = useCallback(
     async (id: ModelId) => {
       await loadEngine(id);
@@ -233,12 +329,16 @@ export function AppProvider({children}: {children: React.ReactNode}) {
 
       const assistantIndex = messages.length + 1;
 
+      // La voz escucha la misma respuesta que el chat de texto.
+      voiceRef.current?.beginAssistant();
+
       try {
         const result = await current.chat(history, {
           onToken: token => {
             if (abortRef.current) {
               return;
             }
+            voiceRef.current?.pushToken(token);
             setMessages(prev => {
               const copy = [...prev];
               const target = copy[assistantIndex];
@@ -263,10 +363,16 @@ export function AppProvider({children}: {children: React.ReactNode}) {
         setError(String(e));
       } finally {
         setStreaming(false);
+        const controller = voiceRef.current;
+        if (controller) {
+          controller.finishAssistant().catch(() => undefined);
+        }
       }
     },
     [messages],
   );
+
+  sendRef.current = send;
 
   const stop = useCallback(async () => {
     abortRef.current = true;
@@ -277,6 +383,172 @@ export function AppProvider({children}: {children: React.ReactNode}) {
   const clearChat = useCallback(() => {
     setMessages([]);
     setError(null);
+  }, []);
+
+  // --- Voz -------------------------------------------------------------
+
+  const startVoiceRecording = useCallback(async () => {
+    const controller = voiceRef.current;
+    if (!controller || voiceStatus !== 'idle') {
+      return;
+    }
+
+    try {
+      const permission = await requestMicPermission();
+      setMicPermission(permission);
+      if (permission !== 'granted') {
+        setVoiceError(
+          permission === 'blocked'
+            ? 'El microfono esta bloqueado. Activalo en Ajustes del telefono.'
+            : 'Pocket Zero necesita el microfono para escucharte.',
+        );
+        return;
+      }
+
+      setVoiceError(null);
+      if (!voiceEnabledRef.current) {
+        voiceEnabledRef.current = true;
+        setVoiceEnabledState(true);
+        await writeSettings({voiceEnabled: true});
+      }
+      await controller.startRecording();
+    } catch (e) {
+      setVoiceError(`No se pudo empezar a grabar: ${String(e)}`);
+    }
+  }, [voiceStatus]);
+
+  const stopVoiceRecording = useCallback(async () => {
+    await voiceRef.current?.stopRecording();
+  }, []);
+
+  const stopVoice = useCallback(async () => {
+    abortRef.current = true;
+    try {
+      await engineRef.current?.stop();
+      await voiceRef.current?.stop();
+    } catch (e) {
+      setVoiceError(`No se pudo detener la voz: ${String(e)}`);
+    }
+    setStreaming(false);
+  }, []);
+
+  const downloadVoice = useCallback(async (id: VoiceModelId) => {
+    const model = voiceModelById(id);
+    setVoiceDownload({
+      modelId: id,
+      receivedBytes: 0,
+      totalBytes: model.approxBytes,
+    });
+    setVoiceError(null);
+    try {
+      await downloadVoiceModel(model, progress => setVoiceDownload(progress));
+      setVoiceModelsReady(prev => ({...prev, [id]: true}));
+      setVoiceDownload(null);
+    } catch (e) {
+      setVoiceDownload(null);
+      setVoiceError(String(e));
+    }
+  }, []);
+
+  const selectVoiceModel = useCallback(async (id: VoiceModelId) => {
+    const model = voiceModelById(id);
+    try {
+      if (model.kind === 'stt') {
+        sttModelIdRef.current = id;
+        setSttModelId(id);
+        await writeSettings({sttModelId: id});
+      } else {
+        ttsModelIdRef.current = id;
+        setTtsModelId(id);
+        await writeSettings({ttsModelId: id});
+      }
+    } catch (e) {
+      setVoiceError(`No se pudo guardar la eleccion de voz: ${String(e)}`);
+      return;
+    }
+    await voiceRef.current?.invalidate();
+  }, []);
+
+  const setTtsEngine = useCallback(async (next: TtsEngine) => {
+    try {
+      ttsEngineRef.current = next;
+      setTtsEngineState(next);
+      await writeSettings({ttsEngine: next});
+    } catch (e) {
+      setVoiceError(`No se pudo guardar el motor de voz: ${String(e)}`);
+    }
+    await voiceRef.current?.invalidate();
+    setSystemVoices(await listSystemVoices());
+  }, []);
+
+  const setVoiceEnabled = useCallback(async (enabled: boolean) => {
+    voiceEnabledRef.current = enabled;
+    setVoiceEnabledState(enabled);
+    try {
+      await writeSettings({voiceEnabled: enabled});
+    } catch (e) {
+      setVoiceError(`No se pudo guardar el ajuste de voz: ${String(e)}`);
+    }
+    if (!enabled) {
+      await voiceRef.current?.stop();
+    }
+  }, []);
+
+  const openMicSettings = useCallback(async () => {
+    try {
+      await openAppSettings();
+    } catch (e) {
+      setVoiceError(`No se pudieron abrir los ajustes: ${String(e)}`);
+    }
+  }, []);
+
+  // El orquestador de voz vive una vez y es el dueno de la maquina de
+  // estados: nadie mas captura audio ni habla.
+  useEffect(() => {
+    const controller = new VoiceController({
+      loadStt: async () => {
+        const id = sttModelIdRef.current;
+        if (!id) {
+          return null;
+        }
+        const dir = await resolveVoiceModelDir(id);
+        if (!dir) {
+          return null;
+        }
+        return VoiceStt.load(voiceModelById(id), dir);
+      },
+      loadOutput: async () => {
+        if (!voiceEnabledRef.current) {
+          return null;
+        }
+        if (ttsEngineRef.current === 'piper') {
+          const id = ttsModelIdRef.current;
+          if (id) {
+            const dir = await resolveVoiceModelDir(id);
+            if (dir) {
+              try {
+                return await PiperOutput.create(voiceModelById(id), dir);
+              } catch {
+                // si Piper no carga, se usa la voz del sistema
+              }
+            }
+          }
+        }
+        return SystemTtsOutput.create();
+      },
+      sendText: async (text: string) => {
+        await sendRef.current(text);
+      },
+      onStatus: setVoiceStatus,
+      onLevel: setVoiceLevel,
+      onError: setVoiceError,
+    });
+    voiceRef.current = controller;
+
+    return () => {
+      controller.dispose().catch(() => undefined);
+      voiceRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -302,6 +574,25 @@ export function AppProvider({children}: {children: React.ReactNode}) {
       send,
       stop,
       clearChat,
+      voiceStatus,
+      voiceLevel,
+      voiceError,
+      voiceEnabled,
+      micPermission,
+      sttModelId,
+      ttsModelId,
+      ttsEngine,
+      voiceModelsReady,
+      voiceDownload,
+      systemVoices,
+      startVoiceRecording,
+      stopVoiceRecording,
+      stopVoice,
+      downloadVoice,
+      selectVoiceModel,
+      setTtsEngine,
+      setVoiceEnabled,
+      openMicSettings,
     }),
     [
       facts,
@@ -321,6 +612,25 @@ export function AppProvider({children}: {children: React.ReactNode}) {
       send,
       stop,
       clearChat,
+      voiceStatus,
+      voiceLevel,
+      voiceError,
+      voiceEnabled,
+      micPermission,
+      sttModelId,
+      ttsModelId,
+      ttsEngine,
+      voiceModelsReady,
+      voiceDownload,
+      systemVoices,
+      startVoiceRecording,
+      stopVoiceRecording,
+      stopVoice,
+      downloadVoice,
+      selectVoiceModel,
+      setTtsEngine,
+      setVoiceEnabled,
+      openMicSettings,
     ],
   );
 

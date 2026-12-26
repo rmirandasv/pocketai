@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -25,10 +25,22 @@ export function ChatScreen({onOpenModels}: {onOpenModels: () => void}) {
     send,
     stop,
     clearChat,
+    voiceStatus,
+    voiceLevel,
+    voiceError,
+    startVoiceRecording,
+    stopVoiceRecording,
+    stopVoice,
   } = useApp();
   const [input, setInput] = useState('');
 
   const engineReady = status === 'ready';
+  const recording = voiceStatus === 'recording';
+
+  // Cuando el microfono se mantiene apretado se corta al soltar; con un
+  // toque se empieza a grabar y queda grabando hasta el siguiente toque.
+  const pressStartedAt = useRef(0);
+  const startedWithThisPress = useRef(false);
 
   const onSend = async () => {
     const text = input.trim();
@@ -37,6 +49,30 @@ export function ChatScreen({onOpenModels}: {onOpenModels: () => void}) {
     }
     setInput('');
     await send(text);
+  };
+
+  const onMicPressIn = () => {
+    pressStartedAt.current = Date.now();
+    startedWithThisPress.current = !recording;
+    if (!recording) {
+      startVoiceRecording();
+    }
+  };
+
+  const onMicPressOut = () => {
+    const held = Date.now() - pressStartedAt.current;
+    if (!recording) {
+      return;
+    }
+    if (held > 300) {
+      stopVoiceRecording();
+      return;
+    }
+    if (startedWithThisPress.current) {
+      startedWithThisPress.current = false;
+      return;
+    }
+    stopVoiceRecording();
   };
 
   return (
@@ -85,6 +121,12 @@ export function ChatScreen({onOpenModels}: {onOpenModels: () => void}) {
         </View>
       )}
 
+      {voiceError && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{voiceError}</Text>
+        </View>
+      )}
+
       <FlatList
         style={styles.flex}
         data={messages}
@@ -112,19 +154,51 @@ export function ChatScreen({onOpenModels}: {onOpenModels: () => void}) {
         }}
       />
 
+      {recording && (
+        <View style={styles.meter}>
+          <View
+            style={[styles.meterFill, {width: `${Math.round(voiceLevel * 100)}%`}]}
+          />
+        </View>
+      )}
+
+      {(voiceStatus === 'transcribing' ||
+        voiceStatus === 'thinking' ||
+        voiceStatus === 'speaking') && (
+        <Text style={styles.voiceStatus}>
+          {voiceStatus === 'transcribing'
+            ? 'Transcribiendo...'
+            : voiceStatus === 'thinking'
+            ? 'Pensando...'
+            : 'Hablando...'}
+        </Text>
+      )}
+
       <View style={styles.composer}>
+        <Pressable
+          style={[styles.mic, recording && styles.micActive]}
+          onPressIn={onMicPressIn}
+          onPressOut={onMicPressOut}
+          disabled={voiceStatus === 'transcribing'}>
+          <View style={styles.micGlyph}>
+            <View style={[styles.micCapsule, recording && styles.micCapsuleActive]} />
+            <View style={[styles.micStand, recording && styles.micStandActive]} />
+          </View>
+        </Pressable>
         <TextInput
           style={styles.input}
           value={input}
           onChangeText={setInput}
-          placeholder={engineReady ? 'Escribí tu mensaje' : 'Cargá un modelo para empezar'}
+          placeholder={engineReady ? 'Escribi tu mensaje' : 'Carga un modelo para empezar'}
           placeholderTextColor={palette.textDim}
           editable={engineReady && !streaming}
           multiline
           onSubmitEditing={onSend}
         />
-        {streaming ? (
-          <Pressable style={[styles.send, styles.stop]} onPress={stop}>
+        {streaming || voiceStatus === 'speaking' ? (
+          <Pressable
+            style={[styles.send, styles.stop]}
+            onPress={voiceStatus === 'speaking' ? stopVoice : stop}>
             <Text style={styles.sendText}>■</Text>
           </Pressable>
         ) : (
@@ -201,6 +275,21 @@ const styles = StyleSheet.create({
   assistant: {alignSelf: 'flex-start', backgroundColor: palette.assistant},
   bubbleText: {color: palette.text, fontSize: 15, lineHeight: 21},
   cursor: {color: palette.accent, fontSize: 15},
+  meter: {
+    height: 4,
+    marginHorizontal: space.md,
+    marginBottom: space.xs,
+    borderRadius: 2,
+    backgroundColor: palette.surfaceAlt,
+    overflow: 'hidden',
+  },
+  meterFill: {height: 4, backgroundColor: palette.ok},
+  voiceStatus: {
+    color: palette.textDim,
+    fontSize: 12,
+    textAlign: 'center',
+    marginBottom: space.xs,
+  },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -221,6 +310,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.border,
   },
+  mic: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  micActive: {borderColor: palette.error, backgroundColor: '#3A1D22'},
+  micGlyph: {alignItems: 'center', justifyContent: 'center'},
+  micCapsule: {
+    width: 12,
+    height: 18,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: palette.textDim,
+  },
+  micCapsuleActive: {borderColor: palette.error},
+  micStand: {
+    width: 18,
+    height: 2,
+    marginTop: 2,
+    backgroundColor: palette.textDim,
+  },
+  micStandActive: {backgroundColor: palette.error},
   send: {
     width: 44,
     height: 44,

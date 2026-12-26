@@ -57,6 +57,7 @@ jest.mock('react-native-blob-util', () => ({
     readFile: jest.fn(async () => ''),
     writeFile: jest.fn(async () => 0),
     hash: jest.fn(async () => 'sha256-mock'),
+    ls: jest.fn(async () => []),
   },
   config: jest.fn(() => ({
     fetch: jest.fn(async () => ({ok: true, status: 200, info: () => ({status: 200})})),
@@ -73,3 +74,90 @@ jest.mock('react-native-device-info', () => ({
   getFreeDiskStorage: jest.fn(async () => 20 * 1024 ** 3),
   getTotalDiskCapacity: jest.fn(async () => 128 * 1024 ** 3),
 }));
+
+// --- Voz (sherpa-onnx) -------------------------------------------------
+
+jest.mock('react-native-sherpa-onnx', () => ({
+  fileModelPath: (path: string) => ({type: 'file', path}),
+  autoModelPath: (path: string) => ({type: 'auto', path}),
+  assetModelPath: (path: string) => ({type: 'asset', path}),
+  listModelsAtPath: jest.fn(async () => []),
+  resolveModelPath: jest.fn(async (config: {path: string}) => config.path),
+  testSherpaInit: jest.fn(async () => 'mock'),
+}));
+
+jest.mock('react-native-sherpa-onnx/audio', () => ({
+  createPcmLiveStream: jest.fn(() => ({
+    start: jest.fn(async () => undefined),
+    stop: jest.fn(async () => undefined),
+    onData: jest.fn(() => () => undefined),
+    onError: jest.fn(() => () => undefined),
+  })),
+}));
+
+jest.mock('react-native-sherpa-onnx/stt', () => ({
+  createSTT: jest.fn(async () => ({
+    instanceId: 'mock-stt',
+    transcribeFile: jest.fn(async () => ({
+      text: '',
+      tokens: [],
+      timestamps: [],
+      lang: '',
+      emotion: '',
+      event: '',
+      durations: [],
+    })),
+    transcribeSamples: jest.fn(async () => ({
+      text: '',
+      tokens: [],
+      timestamps: [],
+      lang: '',
+      emotion: '',
+      event: '',
+      durations: [],
+    })),
+    setConfig: jest.fn(async () => undefined),
+    destroy: jest.fn(async () => undefined),
+  })),
+  detectSttModel: jest.fn(async () => ({success: true, detectedModels: []})),
+}));
+
+jest.mock('react-native-sherpa-onnx/tts', () => ({
+  createTTS: jest.fn(async () => ({
+    instanceId: 'mock-tts',
+    generateSpeech: jest.fn(async () => ({samples: [], sampleRate: 22050})),
+    generateSpeechWithTimestamps: jest.fn(async () => ({
+      samples: [],
+      sampleRate: 22050,
+      subtitles: [],
+    })),
+    updateParams: jest.fn(async () => ({success: true, detectedModels: []})),
+    getModelInfo: jest.fn(async () => ({})),
+    getSampleRate: jest.fn(async () => 22050),
+    getNumSpeakers: jest.fn(async () => 1),
+    destroy: jest.fn(async () => undefined),
+  })),
+  createStreamingTTS: jest.fn(async () => ({
+    instanceId: 'mock-stream-tts',
+    generateSpeechStream: jest.fn(async () => ({})),
+    cancelSpeechStream: jest.fn(async () => undefined),
+    startPcmPlayer: jest.fn(async () => undefined),
+    writePcmChunk: jest.fn(async () => undefined),
+    stopPcmPlayer: jest.fn(async () => undefined),
+    getModelInfo: jest.fn(async () => ({})),
+    getSampleRate: jest.fn(async () => 22050),
+    getNumSpeakers: jest.fn(async () => 1),
+    destroy: jest.fn(async () => undefined),
+  })),
+  detectTtsModel: jest.fn(async () => ({success: true, detectedModels: []})),
+}));
+
+jest.mock('react-native-sherpa-onnx/extraction', () => ({
+  extractArchive: jest.fn(async () => ({success: true, path: '/tmp/models/voice'})),
+  getBundledArchives: jest.fn(async () => []),
+  listBundledArchives: jest.fn(async () => []),
+}));
+
+// El modulo nativo de TTS no existe fuera de Android: se devuelve null para
+// que la app caiga en el modo sin voz del sistema.
+jest.mock('./src/native/NativeTts', () => ({__esModule: true, default: null}));

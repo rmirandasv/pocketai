@@ -80,8 +80,11 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*') }}
           restore-keys: gradle-${{ runner.os }}-
 
+      # sherpa-onnx declara como peer a react-native-background-downloader,
+      # que la app no usa (el modulo trae su propio MMKV). Sin
+      # --legacy-peer-deps, npm intenta resolverlo y el `npm ci` falla.
       - name: Instalar dependencias
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build del APK release
         working-directory: android

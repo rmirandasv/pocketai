@@ -2,6 +2,14 @@
   "name": "pocketzero",
   "version": "0.0.1",
   "private": true,
+  "codegenConfig": {
+    "name": "PocketZeroSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/native",
+    "android": {
+      "javaPackageName": "com.tarkontech.pocketzero.tts"
+    }
+  },
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
@@ -11,13 +19,15 @@
     "test": "jest"
   },
   "dependencies": {
+    "@dr.pogodin/react-native-fs": "^2.42.0",
     "@react-native/new-app-screen": "0.89.1",
     "llama.rn": "^0.13.1",
     "react": "19.3.0",
     "react-native": "0.89.1",
     "react-native-blob-util": "^1.2.0",
     "react-native-device-info": "^15.0.2",
-    "react-native-safe-area-context": "^5.5.2"
+    "react-native-safe-area-context": "^5.5.2",
+    "react-native-sherpa-onnx": "^0.4.4"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

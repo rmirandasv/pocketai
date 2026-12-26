@@ -18,6 +18,8 @@ import {
 import {useApp} from '../state/AppState';
 import {palette, radius, space} from './theme';
 
+import {VoicePanel} from './VoicePanel';
+
 export function ModelScreen() {
   const {
     facts,
@@ -148,6 +150,8 @@ export function ModelScreen() {
           </View>
         );
       })}
+
+      <VoicePanel />
 
       <Text style={styles.footer}>
         Los pesos se guardan en el almacenamiento de la app. La descarga se

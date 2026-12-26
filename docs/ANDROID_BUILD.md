@@ -30,7 +30,8 @@ sdkmanager --licenses
 ## 2. Compilar y correr
 
 ```bash
-npm install
+# el peer de sherpa-onnx no se instala: usar --legacy-peer-deps
+npm install --legacy-peer-deps
 npx react-native run-android
 ```
 
@@ -78,9 +79,72 @@ deja el NPU Hexagon como opt-in. Para probarlo:
 devices: ['HTP0'],   // o ['HTP*'] para todas las sesiones
 ```
 
-## 5. Verificar que funciona
+## 5. Voz: sherpa-onnx
 
-- `npm test` -> tests de la lógica de selección (14 tests).
+El motor de voz (`react-native-sherpa-onnx`) trae lo nativo que hace falta:
+captura de micrófono, Whisper (STT) y Piper (TTS) con reproducción PCM.
+
+### Requisitos nativos
+
+| Pieza | Version | Donde |
+|---|---|---|
+| NDK | 28.2.13676358 | el mismo que usa llama.rn |
+| CMake | 3.22.1 | lo exige el `externalNativeBuild` de sherpa-onnx |
+| minSdk | 24 | `android/build.gradle` |
+
+El módulo descarga los binarios precompilados (sherpa-onnx, FFmpeg,
+libarchive y onnxruntime) en el primer build, desde el repositorio Maven del
+proyecto; si eso falla, cae a los releases de GitHub. No hay que compilar
+sherpa-onnx a mano.
+
+### Permisos
+
+`android/app/src/main/AndroidManifest.xml` declara:
+
+```xml
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-feature android:name="android.hardware.microphone" android:required="false" />
+```
+
+`RECORD_AUDIO` se pide en runtime la primera vez que se toca el micrófono. El
+`uses-feature` con `required="false"` evita que la app quede fuera de la Play
+Store en tablets sin micrófono.
+
+### Proguard
+
+El módulo publica sus reglas como `consumerProguardFiles`, así que se aplican
+solas a la app: no hay que agregar nada a `android/app/proguard-rules.pro`.
+Ojo: hoy `enableProguardInReleaseBuilds = false`, así que el release no se
+minifica.
+
+### Tamaño del APK
+
+Los binarios nativos de voz vienen para las cuatro ABIs:
+
+| Prebuilt | Peso (4 ABIs) |
+|---|---|
+| sherpa-onnx | 16.6 MB |
+| onnxruntime | 29.3 MB |
+| libarchive | 9.6 MB |
+| FFmpeg | 6.9 MB |
+| **total** | **62.4 MB** |
+
+Por eso `android/app/build.gradle` genera **un APK por arquitectura** en vez
+de uno universal:
+
+| APK | Para quien |
+|---|---|
+| arm64-v8a | telefonos ARM de 64 bits (todo telefono moderno) |
+| armeabi-v7a | telefonos ARM de 32 bits (los mas viejos) |
+| x86_64 | emuladores |
+| x86 | emuladores viejos |
+
+El APK universal pasaría de 100 MB, que es el límite de la Play Store para
+APK (con AAB no aplica). Los pesos reales de cada APK salen del artefacto que
+deja la CI.
+
+## 6. Verificar que funciona
+- `npm test` -> tests de la lógica de selección y de voz (31 tests).
 - `npx tsc --noEmit` -> typecheck.
 - `npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/b.js`
   -> comprueba que todo el JS compila sin dispositivo.
@@ -97,4 +161,5 @@ devices: ['HTP0'],   // o ['HTP*'] para todas las sesiones
 - **Medicion de bateria y termica**: para decidir cuando bajar de modelo.
 - **Vision**: el catalogo ya incluye Qwen 3.5 (multimodal), pero falta el
   `mmproj` y el codigo de `initMultimodal` para pasar imagenes.
-- **Audio**: falta integrar `whisper.rn` (mismo motor llama.cpp) para dictado.
+- **Voz**: falta el detector de voz (VAD) para no depender del boton del
+  microfono, y la escucha en segundo plano.

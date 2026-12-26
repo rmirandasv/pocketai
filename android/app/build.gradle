@@ -105,6 +105,19 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
+
+    // Los binarios de voz (sherpa-onnx, onnxruntime, FFmpeg, libarchive)
+    // vienen para las cuatro ABIs: en un APK universal son 62 MB de
+    // librerias nativas y el APK se pasa del limite de la Play Store.
+    // Se genera un APK por arquitectura.
+    splits {
+        abi {
+            enable true
+            reset()
+            include "arm64-v8a", "armeabi-v7a", "x86", "x86_64"
+            universalApk false
+        }
+    }
 }
 
 dependencies {
